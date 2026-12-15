@@ -451,7 +451,7 @@ const keysHelp = `
     right-click a tab ......... move / rename / note / close menu
 
   New tab
-    click "+ new" ............. new tab (pick a folder; Tab = CLI)
+    click "+ new" ............. new tab (pick a folder; Tab or ←→ = CLI)
     Ctrl-Space, then n ........ new tab running your CLI
     Ctrl-Space, then t ........ new shell tab in this folder
 

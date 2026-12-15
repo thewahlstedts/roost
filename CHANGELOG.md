@@ -8,6 +8,11 @@ Add notes under "Unreleased" as changes land. To release, rename that heading
 to the new version (e.g. `## v0.5.0 — 2026-11-04`) and tag it; the release
 workflow refuses to publish a version that has no section here.
 
+## Unreleased
+
+- In the **+ new** picker, the left and right arrow keys now switch the
+  "open with" CLI too, alongside Tab and Shift-Tab.
+
 ## v0.10.0 — 2026-11-17
 
 - The **+ new** picker's "open with" line now follows the folder you have

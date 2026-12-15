@@ -105,7 +105,7 @@ func fuzzy(s, q string) bool {
 }
 
 // pick shows the folder picker and opens a tab there, running the chosen
-// CLI (Tab cycles: your CLIs, editors, or a plain shell).
+// CLI (Tab or ←/→ cycles: your CLIs, editors, or a plain shell).
 func pick() error {
 	cwd, _ := os.Getwd()
 	roots, depth := sourceRoots(), sourceDepth()
@@ -169,8 +169,8 @@ func pick() error {
 	accent := accentSGR()
 	base := pickerChoices()
 	// The "open with" line follows the selected folder. Until you press Tab
-	// it sits on that folder's first entry (its last-used CLI); after, it
-	// keeps the CLI you tabbed to as you move between folders.
+	// or ←/→ it sits on that folder's first entry (its last-used CLI); after, it
+	// keeps the CLI you switched to as you move between folders.
 	var agents []openChoice
 	ai, picked := 0, ""
 	query, sel, top := "", 0, 0
@@ -228,7 +228,7 @@ func pick() error {
 		if len(list) == 0 {
 			b.WriteString("    \x1b[38;5;242mno matches — type a path like ~/code/thing\x1b[0m\r\n")
 		}
-		footer := []rune("type to filter · ↑↓ choose · enter open · tab switch CLI · esc" + scanStatus())
+		footer := []rune("type to filter · ↑↓ choose · enter open · tab/←→ switch CLI · esc" + scanStatus())
 		if len(footer) > width-2 { // never wrap: it would scroll the search line away
 			footer = append(footer[:max(width-3, 0)], '…')
 		}
@@ -282,9 +282,9 @@ func pick() error {
 				query = string(r[:len(r)-1])
 			}
 			sel = 0
-		case n == 1 && k[0] == 9: // tab: next CLI
+		case n == 1 && k[0] == 9, isArrow(k, 'C'): // tab, right: next CLI
 			picked = tabTo(agents, (ai+1)%len(agents))
-		case n >= 3 && k[0] == 27 && k[1] == '[' && k[2] == 'Z': // shift-tab
+		case n >= 3 && k[0] == 27 && k[1] == '[' && k[2] == 'Z', isArrow(k, 'D'): // shift-tab, left: previous CLI
 			picked = tabTo(agents, (ai+len(agents)-1)%len(agents))
 		case n == 1 && k[0] == 21: // ctrl-u
 			query, sel = "", 0
@@ -301,6 +301,12 @@ func pick() error {
 			sel = 0
 		}
 	}
+}
+
+// isArrow reports whether k is the plain arrow key with the given final byte
+// (C right, D left), in either normal (ESC [) or application (ESC O) mode.
+func isArrow(k []byte, final byte) bool {
+	return len(k) >= 3 && k[0] == 27 && (k[1] == '[' || k[1] == 'O') && k[2] == final
 }
 
 // filterDirs ranks folder-name matches first, then path substring matches,
@@ -354,7 +360,7 @@ func row(dir, extra string, selected bool, width int) string {
 	return fmt.Sprintf("    \x1b[38;5;252m%s \x1b[38;5;242m%s\x1b[0m\r\n", name, parent)
 }
 
-// tabTo is the CLI to remember after Tab lands on agents[i]. Landing back on
+// tabTo is the CLI to remember after Tab or ←/→ lands on agents[i]. Landing back on
 // the first slot returns "" so the line follows each folder's last-used CLI
 // again.
 func tabTo(agents []openChoice, i int) string {
@@ -364,11 +370,11 @@ func tabTo(agents []openChoice, i int) string {
 	return agents[i].Agent
 }
 
-// cliBar is the picker's "open with" line: every CLI tab cycles through, the
+// cliBar is the picker's "open with" line: every CLI tab and ←/→ cycle through, the
 // one enter will run highlighted in the accent colour. When they don't all
 // fit it shows just the chosen one and its place in the cycle.
 func cliBar(agents []openChoice, cur int, accent string, width int) string {
-	const label, hint = " open with ", "   tab ⇄"
+	const label, hint = " open with ", "   tab ←→"
 	bg := "7" // reverse video if the accent isn't a foreground colour code
 	if strings.HasPrefix(accent, "38;") {
 		bg = "48;" + strings.TrimPrefix(accent, "38;") + ";38;5;231"
