@@ -121,7 +121,7 @@ close, split, zoom, save, the shortcuts, and detach.
 The **+ new** picker lists the current folder, then folders you've used
 recently (with any CLI, newest first), then every git repo under your source
 folders. Each row shows what's been used there (`claude · factory`, `shell`…).
-Type to filter, or type a path. **Tab** switches what the tab opens with: your
+Type to filter, or type a path. **Tab** or **← / →** switches what the tab opens with: your
 CLIs, editors such as `fresh`, or **shell** for a plain tab in that folder.
 
 ```
@@ -237,7 +237,7 @@ set -g @roost_agents "claude pi"      # what Tab cycles through in the picker
 
 Presets you have installed (including in `~/.cargo/bin`, `~/go/bin`,
 `~/.local/bin`…) or have used before show up automatically: in `roost setup`'s
-list (AI CLIs only) and when you press **Tab** in the **+ new** picker. `factory` is an agent pipeline
+list (AI CLIs only) and when you press **Tab** or **← / →** in the **+ new** picker. `factory` is an agent pipeline
 (plan → develop → test → review → merge) rather than a chat; run one per repo,
 since it keeps its state in the repo's `.factory/` folder. roost's hook
 ignores the non-interactive `claude -p` runs such pipelines make.
